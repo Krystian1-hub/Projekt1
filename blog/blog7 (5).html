@@ -1359,6 +1359,52 @@
         .admin-row small { display: block; color: var(--text-secondary); }
         .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
+        /* ==================== MINIGRA: RZUT WOLNY ==================== */
+        .fk-meter { max-width: 620px; margin: 0 auto 18px; }
+        .fk-meter.idle { opacity: 0.45; }
+        .fk-track {
+            position: relative;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-input);
+            overflow: hidden;
+        }
+        .fk-zone { position: absolute; top: 0; bottom: 0; background: rgba(16, 185, 129, 0.55); }
+        .fk-marker {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            margin-left: -2px;
+            left: 0;
+            background: var(--gold-light);
+            box-shadow: 0 0 10px var(--gold-light);
+        }
+        #view-freekick .game-hud { grid-template-columns: repeat(3, 1fr); }
+        #view-freekick .hero-actions { justify-content: center; }
+        #fk-action { touch-action: manipulation; min-width: 220px; }
+
+        /* ==================== SKLEP (DEMO) ==================== */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .shop-item { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+        .shop-icon { font-size: 3.2rem; line-height: 1.2; }
+        .shop-price { color: var(--gold-light); font-weight: 700; }
+        .shop-item .btn { margin-top: auto; }
+
+        /* ==================== TABELE WYNIKÓW ==================== */
+        .score-card { display: block; margin-top: 24px; }
+        .score-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .score-table th,
+        .score-table td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 0.85rem; }
+        .score-table th { color: var(--text-secondary); font-size: 0.72rem; text-transform: uppercase; }
+        .score-table tbody tr:first-child td:first-child { color: var(--gold-light); font-weight: 700; }
+
         /* ==================== STOPKA ==================== */
         footer {
             background: var(--bg-card);
@@ -1459,6 +1505,14 @@
                 <button type="button" id="btn-nav-game" data-view="game" class="nav-btn">
                     <span>⚽</span>
                     <span>Minigra</span>
+                </button>
+                <button type="button" id="btn-nav-freekick" data-view="freekick" class="nav-btn">
+                    <span>🎯</span>
+                    <span>Rzut wolny</span>
+                </button>
+                <button type="button" id="btn-nav-shop" data-view="shop" class="nav-btn">
+                    <span>🛒</span>
+                    <span>Sklep Ronaldo</span>
                 </button>
                 <button type="button" id="btn-nav-admin" data-view="admin" class="nav-btn">
                     <span>⚙️</span>
@@ -2147,6 +2201,16 @@
                     </button>
                 </div>
             </div>
+
+            <div class="quiz-card score-card">
+                <h3 class="modal-title">📊 Tabela wyników — TOP 10</h3>
+                <table class="score-table">
+                    <thead>
+                        <tr><th>Miejsce</th><th>Wynik</th><th>Gole / strzały</th><th>Data</th></tr>
+                    </thead>
+                    <tbody id="scores-game"></tbody>
+                </table>
+            </div>
         </section>
 
         <!-- 6. WIDOK PANEL ADMINA (#view-admin) -->
@@ -2183,6 +2247,97 @@
             </div>
         </section>
 
+        <!-- WIDOK MINIGRA: RZUT WOLNY (#view-freekick) -->
+        <section id="view-freekick" class="view">
+            <div class="hero-card">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="pulse-dot"></span>
+                        <span>Minigra CR7 • 5 strzałów</span>
+                    </div>
+                    <h2 class="hero-title">RZUT <span class="gold-gradient-text">WOLNY</span></h2>
+                    <p class="hero-desc">
+                        Zatrzymaj wskaźnik w zielonym polu: najpierw kierunek, potem siłę. Gol pada, gdy oba trafienia są w polu,
+                        a im bliżej środka, tym więcej punktów. Z każdym strzałem pole się zwęża, a wskaźnik przyspiesza.
+                    </p>
+                </div>
+            </div>
+
+            <div class="quiz-card" style="display: block;">
+                <div class="game-hud">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Strzał</div>
+                        <div id="fk-shot" class="kpi-value">0 / 5</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Wynik</div>
+                        <div id="fk-score" class="kpi-value">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Rekord</div>
+                        <div id="fk-best" class="kpi-value">0</div>
+                    </div>
+                </div>
+                <div id="fk-aim" class="fk-meter idle">
+                    <div class="kpi-label">1. Kierunek</div>
+                    <div class="fk-track">
+                        <div class="fk-zone"></div>
+                        <div class="fk-marker"></div>
+                    </div>
+                </div>
+                <div id="fk-power" class="fk-meter idle">
+                    <div class="kpi-label">2. Siła</div>
+                    <div class="fk-track">
+                        <div class="fk-zone"></div>
+                        <div class="fk-marker"></div>
+                    </div>
+                </div>
+                <div id="fk-message" class="game-message" aria-live="polite">Naciśnij przycisk, aby zacząć.</div>
+                <div class="hero-actions">
+                    <button type="button" id="fk-action" class="btn btn-gold">Start</button>
+                </div>
+            </div>
+
+            <div class="quiz-card score-card">
+                <h3 class="modal-title">📊 Tabela wyników — TOP 10</h3>
+                <table class="score-table">
+                    <thead>
+                        <tr><th>Miejsce</th><th>Wynik</th><th>Gole / strzały</th><th>Data</th></tr>
+                    </thead>
+                    <tbody id="scores-freekick"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- WIDOK SKLEP (#view-shop) -->
+        <section id="view-shop" class="view">
+            <div class="hero-card">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="pulse-dot"></span>
+                        <span>Sklep pokazowy • nieoficjalny</span>
+                    </div>
+                    <h2 class="hero-title">SKLEP <span class="gold-gradient-text">RONALDO</span></h2>
+                    <p class="hero-desc">
+                        Fanowski sklep demonstracyjny, niezwiązany z Cristiano Ronaldo ani marką CR7.
+                        Produkty i ceny są przykładowe: nic nie jest sprzedawane i nie pobieramy żadnych płatności ani danych.
+                    </p>
+                </div>
+            </div>
+
+            <div id="shop-grid" class="shop-grid"></div>
+
+            <div class="quiz-card" style="display: block;">
+                <h3 class="modal-title">🛒 Koszyk</h3>
+                <div id="shop-cart"></div>
+                <p id="shop-total" class="modal-title" style="margin: 16px 0;"></p>
+                <div class="admin-actions">
+                    <button type="button" id="btn-shop-order" class="btn btn-gold">Zamów (demo)</button>
+                    <button type="button" id="btn-shop-clear" class="btn btn-outline">Wyczyść koszyk</button>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ==================== STOPKA ==================== -->
@@ -2216,6 +2371,18 @@
         </div>
     </div>
 
+    <!-- Komunikat z wynikiem gry / zamówienia demo -->
+    <div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="result-title">
+        <div class="modal-box">
+            <h3 id="result-title" class="modal-title"></h3>
+            <p id="result-text" class="modal-text" style="white-space: pre-line;"></p>
+            <div class="modal-actions">
+                <button type="button" id="result-close" class="btn btn-outline">Zamknij</button>
+                <button type="button" id="result-again" class="btn btn-gold">Zagraj ponownie</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Kontener powiadomień Toast -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
@@ -2224,7 +2391,9 @@
         (function () {
             'use strict';
 
-            const VALID_VIEWS = ['blog', 'history', 'rare', 'quiz', 'game', 'admin'];
+            const VALID_VIEWS = ['blog', 'history', 'rare', 'quiz', 'game', 'freekick', 'shop', 'admin'];
+            const SHOP_CART_KEY = 'cr7_world_shop_cart_v1';
+            const FREEKICK_BEST_KEY = 'cr7_world_freekick_best_v1';
             // Skrót hasła (FNV-1a). To zasłona przed przypadkowym wejściem, nie szyfrowanie.
             const ADMIN_PASS_HASH = 4175165944;
             let editingPostId = null;
@@ -2653,6 +2822,9 @@
                 // Wyjście z minigry przerywa rundę
                 if (target !== 'game') {
                     abortGame();
+                }
+                if (target !== 'freekick') {
+                    abortFreeKick();
                 }
 
                 if (shouldScroll) {
@@ -3454,7 +3626,11 @@
                     saveGameBest(game.best);
                 }
                 updateGameHud(0);
+                addScore('game', game.score, game.goals, game.shots);
                 setGameText('game-start-label', 'Zagraj ponownie');
+                showResult(isRecord ? '🏆 Nowy rekord!' : '⏱️ Koniec czasu!',
+                    `Twój wynik: ${game.score} pkt\nGole: ${game.goals}, strzały: ${game.shots}\nRekord: ${game.best} pkt`,
+                    startGame);
                 setGameText('game-message',
                     `${isRecord ? '🏆 Nowy rekord!' : '⏱️ Koniec czasu!'} Wynik: ${game.score} pkt • gole: ${game.goals}/${game.shots}`);
             }
@@ -3487,6 +3663,329 @@
                     event.preventDefault();
                     shoot(Number(event.key) - 1);
                 });
+            }
+
+            // ==================== MINIGRA: RZUT WOLNY ====================
+            const FK_SHOTS = 5;
+            // stage: 'idle' | 'aim' | 'power' | 'result'
+            const fk = { stage: 'idle', shot: 0, score: 0, goals: 0, pos: 0, start: 0, frame: null, aimError: 0, zones: {} };
+
+            function loadFreeKickBest() {
+                try {
+                    return parseInt(localStorage.getItem(FREEKICK_BEST_KEY) || '0', 10) || 0;
+                } catch (err) {
+                    return 0;
+                }
+            }
+
+            function updateFreeKickHud() {
+                setGameText('fk-shot', `${fk.shot} / ${FK_SHOTS}`);
+                setGameText('fk-score', String(fk.score));
+                setGameText('fk-best', String(loadFreeKickBest()));
+            }
+
+            function runMeter(stage) {
+                fk.stage = stage;
+                fk.pos = 0;
+                fk.start = performance.now();
+                ['aim', 'power'].forEach(name => {
+                    document.getElementById(`fk-${name}`).classList.toggle('idle', name !== stage);
+                });
+                const marker = document.querySelector(`#fk-${stage} .fk-marker`);
+                // Czas jednego przejścia paska (ms) maleje z każdym strzałem
+                const sweep = 1100 - (fk.shot - 1) * 130;
+                const tick = now => {
+                    const phase = (Math.max(0, now - fk.start) / sweep) % 2;
+                    fk.pos = (phase <= 1 ? phase : 2 - phase) * 100;
+                    marker.style.left = `${fk.pos}%`;
+                    fk.frame = requestAnimationFrame(tick);
+                };
+                fk.frame = requestAnimationFrame(tick);
+            }
+
+            function nextFreeKick() {
+                fk.shot += 1;
+                const width = 24 - (fk.shot - 1) * 3;
+                ['aim', 'power'].forEach(name => {
+                    const center = 20 + Math.random() * 60;
+                    fk.zones[name] = { center, half: width / 2 };
+                    const zone = document.querySelector(`#fk-${name} .fk-zone`);
+                    zone.style.left = `${center - width / 2}%`;
+                    zone.style.width = `${width}%`;
+                    document.querySelector(`#fk-${name} .fk-marker`).style.left = '0%';
+                });
+                updateFreeKickHud();
+                setGameText('fk-message', 'Zatrzymaj kierunek w zielonym polu!');
+                setGameText('fk-action', 'Stop');
+                runMeter('aim');
+            }
+
+            // Błąd 0 = środek pola, 1 = jego krawędź
+            function meterError(name) {
+                const zone = fk.zones[name];
+                return Math.abs(fk.pos - zone.center) / zone.half;
+            }
+
+            function handleFreeKick() {
+                if (fk.stage === 'idle') {
+                    Object.assign(fk, { shot: 0, score: 0, goals: 0 });
+                    nextFreeKick();
+                } else if (fk.stage === 'aim') {
+                    cancelAnimationFrame(fk.frame);
+                    fk.aimError = meterError('aim');
+                    setGameText('fk-message', 'Teraz siła!');
+                    runMeter('power');
+                } else if (fk.stage === 'power') {
+                    cancelAnimationFrame(fk.frame);
+                    const powerError = meterError('power');
+                    let message;
+                    if (fk.aimError <= 1 && powerError <= 1) {
+                        const points = Math.round(100 + 100 * (2 - fk.aimError - powerError));
+                        fk.score += points;
+                        fk.goals += 1;
+                        message = `⚽ GOL! +${points} pkt`;
+                    } else if (fk.aimError > 1) {
+                        message = '❌ Niecelnie, piłka minęła bramkę.';
+                    } else {
+                        message = fk.pos < fk.zones.power.center ? '🧱 Za słabo, mur zablokował.' : '🚀 Za mocno, nad poprzeczką.';
+                    }
+
+                    if (fk.shot >= FK_SHOTS) {
+                        const record = fk.score > loadFreeKickBest();
+                        if (record) {
+                            try {
+                                localStorage.setItem(FREEKICK_BEST_KEY, String(fk.score));
+                            } catch (err) {
+                                console.warn('Nie udało się zapisać rekordu:', err);
+                            }
+                        }
+                        message += ` Koniec: ${fk.score} pkt, gole ${fk.goals}/${FK_SHOTS}.${record ? ' 🏆 Nowy rekord!' : ''}`;
+                        fk.stage = 'idle';
+                        addScore('freekick', fk.score, fk.goals, FK_SHOTS);
+                        setGameText('fk-action', 'Zagraj ponownie');
+                        showResult(record ? '🏆 Nowy rekord!' : '🎯 Koniec rundy!',
+                            `Twój wynik: ${fk.score} pkt\nGole: ${fk.goals}, strzały: ${FK_SHOTS}\nRekord: ${loadFreeKickBest()} pkt`,
+                            handleFreeKick);
+                    } else {
+                        fk.stage = 'result';
+                        setGameText('fk-action', 'Następny strzał');
+                    }
+                    setGameText('fk-message', message);
+                    updateFreeKickHud();
+                } else {
+                    nextFreeKick();
+                }
+            }
+
+            function abortFreeKick() {
+                if (fk.stage === 'idle') return;
+                cancelAnimationFrame(fk.frame);
+                Object.assign(fk, { stage: 'idle', shot: 0, score: 0, goals: 0 });
+                updateFreeKickHud();
+                setGameText('fk-action', 'Start');
+                setGameText('fk-message', 'Runda przerwana. Naciśnij „Start”, aby zagrać od nowa.');
+            }
+
+            function initFreeKick() {
+                const button = document.getElementById('fk-action');
+                button.addEventListener('click', handleFreeKick);
+                // Przytrzymany klawisz nie może zatrzymać obu pasków naraz
+                button.addEventListener('keydown', event => {
+                    if (event.repeat) event.preventDefault();
+                });
+                updateFreeKickHud();
+            }
+
+            // ==================== TABELE WYNIKÓW ====================
+            const SCORE_KEYS = {
+                game: 'cr7_world_game_scores_v1',
+                freekick: 'cr7_world_freekick_scores_v1'
+            };
+            // Kopia w pamięci, gdy przeglądarka blokuje localStorage
+            const scoreTables = { game: [], freekick: [] };
+
+            function loadScores() {
+                Object.keys(SCORE_KEYS).forEach(name => {
+                    try {
+                        const raw = JSON.parse(localStorage.getItem(SCORE_KEYS[name]) || '[]');
+                        scoreTables[name] = Array.isArray(raw)
+                            ? raw.filter(e => e && Number.isFinite(e.score)).slice(0, 10)
+                            : [];
+                    } catch (err) {
+                        console.warn('Nie udało się odczytać tabeli wyników:', err);
+                    }
+                    renderScores(name);
+                });
+            }
+
+            function saveScores(name) {
+                try {
+                    localStorage.setItem(SCORE_KEYS[name], JSON.stringify(scoreTables[name]));
+                } catch (err) {
+                    console.warn('Nie udało się zapisać tabeli wyników:', err);
+                }
+                renderScores(name);
+            }
+
+            function addScore(name, score, goals, shots) {
+                scoreTables[name].push({ score, goals, shots, date: formatNow() });
+                // Przy remisie wyżej zostaje wcześniejszy wynik
+                scoreTables[name].sort((a, b) => b.score - a.score);
+                scoreTables[name].splice(10);
+                saveScores(name);
+            }
+
+            function renderScores(name) {
+                const body = document.getElementById(`scores-${name}`);
+                body.textContent = '';
+                const addRow = cells => {
+                    const row = body.insertRow();
+                    cells.forEach(value => { row.insertCell().textContent = value; });
+                    return row;
+                };
+                scoreTables[name].forEach((e, i) => addRow([`${i + 1}.`, `${e.score} pkt`, `${e.goals} / ${e.shots}`, e.date]));
+                if (!scoreTables[name].length) {
+                    addRow(['Brak wyników — zagraj pierwszą rundę!']).cells[0].colSpan = 4;
+                }
+            }
+
+            // ==================== KOMUNIKAT Z WYNIKIEM ====================
+            let replayAction = null;
+
+            function showResult(title, text, onReplay) {
+                replayAction = onReplay || null;
+                setGameText('result-title', title);
+                setGameText('result-text', text);
+                document.getElementById('result-again').hidden = !onReplay;
+                document.getElementById('result-again').style.display = onReplay ? '' : 'none';
+                document.getElementById('result-modal').classList.add('open');
+                // Krótka zwłoka, żeby ostatnie wciśnięcie klawisza nie zamknęło okna
+                setTimeout(() => document.getElementById('result-close').focus(), 400);
+                if (document.activeElement) document.activeElement.blur();
+            }
+
+            function closeResult() {
+                document.getElementById('result-modal').classList.remove('open');
+            }
+
+            // ==================== SKLEP (DEMO) ====================
+            const SHOP_PRODUCTS = [
+                { id: 'shirt', icon: '👕', name: 'Koszulka kibica „7”', price: 99 },
+                { id: 'ball', icon: '⚽', name: 'Piłka treningowa', price: 79 },
+                { id: 'cap', icon: '🧢', name: 'Czapka z daszkiem', price: 49 },
+                { id: 'scarf', icon: '🧣', name: 'Szalik kibica', price: 39 },
+                { id: 'mug', icon: '☕', name: 'Kubek „Złoty Strzał”', price: 35 },
+                { id: 'bag', icon: '🎒', name: 'Plecak sportowy', price: 129 }
+            ];
+            let cart = {};
+
+            function loadCart() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(SHOP_CART_KEY) || '{}') || {};
+                    SHOP_PRODUCTS.forEach(({ id }) => {
+                        if (Number.isInteger(raw[id]) && raw[id] > 0) cart[id] = raw[id];
+                    });
+                } catch (err) {
+                    console.warn('Nie udało się odczytać koszyka:', err);
+                }
+            }
+
+            function changeCart(id, delta) {
+                const qty = (cart[id] || 0) + delta;
+                if (qty > 0) cart[id] = qty;
+                else delete cart[id];
+                saveCart();
+            }
+
+            function saveCart() {
+                try {
+                    localStorage.setItem(SHOP_CART_KEY, JSON.stringify(cart));
+                } catch (err) {
+                    console.warn('Nie udało się zapisać koszyka:', err);
+                }
+                renderCart();
+            }
+
+            function makeEl(tag, className, text) {
+                const el = document.createElement(tag);
+                el.className = className;
+                if (text) el.textContent = text;
+                return el;
+            }
+
+            function makeButton(className, text, onClick) {
+                const button = makeEl('button', className, text);
+                button.type = 'button';
+                button.addEventListener('click', onClick);
+                return button;
+            }
+
+            function cartSummary() {
+                const items = SHOP_PRODUCTS.filter(p => cart[p.id]);
+                const total = items.reduce((sum, p) => sum + p.price * cart[p.id], 0);
+                return { items, total };
+            }
+
+            function renderCart() {
+                const box = document.getElementById('shop-cart');
+                const { items, total } = cartSummary();
+                box.textContent = items.length ? '' : 'Koszyk jest pusty.';
+                items.forEach(product => {
+                    const row = makeEl('div', 'admin-row');
+                    const info = makeEl('div', '');
+                    info.append(
+                        makeEl('strong', '', `${product.icon} ${product.name}`),
+                        makeEl('small', '', `${cart[product.id]} × ${product.price} zł`)
+                    );
+                    const actions = makeEl('div', 'admin-actions');
+                    const minus = makeButton('btn btn-outline', '−', () => changeCart(product.id, -1));
+                    minus.setAttribute('aria-label', `Zmniejsz liczbę: ${product.name}`);
+                    const plus = makeButton('btn btn-outline', '+', () => changeCart(product.id, 1));
+                    plus.setAttribute('aria-label', `Zwiększ liczbę: ${product.name}`);
+                    actions.append(minus, plus);
+                    row.append(info, actions);
+                    box.appendChild(row);
+                });
+                setGameText('shop-total', `Razem: ${total} zł`);
+                document.getElementById('btn-shop-order').disabled = !items.length;
+            }
+
+            function initShop() {
+                const grid = document.getElementById('shop-grid');
+                SHOP_PRODUCTS.forEach(product => {
+                    const card = makeEl('div', 'kpi-card shop-item');
+                    card.append(
+                        makeEl('div', 'shop-icon', product.icon),
+                        makeEl('strong', '', product.name),
+                        makeEl('div', 'shop-price', `${product.price} zł`),
+                        makeButton('btn btn-gold', 'Do koszyka', () => {
+                            changeCart(product.id, 1);
+                            showToast(`Dodano do koszyka: ${product.name}`);
+                        })
+                    );
+                    grid.appendChild(card);
+                });
+
+                document.getElementById('btn-shop-clear').addEventListener('click', () => {
+                    cart = {};
+                    saveCart();
+                });
+                document.getElementById('btn-shop-order').addEventListener('click', () => {
+                    const { total } = cartSummary();
+                    cart = {};
+                    saveCart();
+                    showResult('✅ Zamówienie demo',
+                        `Wartość koszyka: ${total} zł.\nTo tylko pokaz: nic nie zostało zamówione ani opłacone.`);
+                });
+
+                document.getElementById('result-close').addEventListener('click', closeResult);
+                document.getElementById('result-again').addEventListener('click', () => {
+                    closeResult();
+                    if (replayAction) replayAction();
+                });
+
+                loadCart();
+                renderCart();
             }
 
             // ==================== HASŁO I PANEL ADMINA ====================
@@ -3534,7 +4033,7 @@
 
             function renderAdmin() {
                 setGameText('admin-summary',
-                    `Wpisy: ${postsState.length} • Rekord quizu: ${getBestScore()} / 24 • Rekord minigry: ${loadGameBest()} pkt`);
+                    `Wpisy: ${postsState.length} • Rekord quizu: ${getBestScore()} / 24 • Rekord minigry: ${loadGameBest()} pkt • Rekord rzutów wolnych: ${loadFreeKickBest()} pkt`);
 
                 const list = document.getElementById('admin-post-list');
                 list.textContent = postsState.length ? '' : 'Brak wpisów.';
@@ -3677,11 +4176,17 @@
                 });
 
                 on('btn-admin-records', 'click', () => {
-                    openConfirmModal('Wyzeruj rekordy', 'Usunąć najlepsze wyniki quizu i minigry?', () => {
+                    openConfirmModal('Wyzeruj rekordy', 'Usunąć najlepsze wyniki quizu oraz rekordy i tabele wyników obu minigier?', () => {
                         try { localStorage.removeItem(QUIZ_BEST_KEY); } catch (err) { console.warn(err); }
                         saveGameBest(0);
+                        try { localStorage.removeItem(FREEKICK_BEST_KEY); } catch (err) { console.warn(err); }
+                        updateFreeKickHud();
                         game.best = 0;
                         updateGameHud(GAME_DURATION_MS);
+                        Object.keys(SCORE_KEYS).forEach(name => {
+                            scoreTables[name] = [];
+                            saveScores(name);
+                        });
                         setGameText('quiz-best-display', '0 / 24');
                         renderAdmin();
                         showToast('Rekordy wyzerowane.');
@@ -3921,7 +4426,10 @@
 
                 bindDelegatedEvents();
                 initGame();
+                initFreeKick();
+                initShop();
                 initAdmin();
+                loadScores();
                 switchView('blog', { scrollTop: false });
             });
         })();

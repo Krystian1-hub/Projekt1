@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CR7 World - Blog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">CR7 WORLD ⚽</div>
+    <nav>
+        <a href="index.html" class="active">BLOG</a>
+        <a href="ronaldo.html">CRISTIANO RONALDO</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>WITAJ W ŚWIECIE <span class="gold">CR7</span></h1>
+    <p>Piłka nożna. Pasja. Historia. Legenda.</p>
+    <div class="hero-buttons">
+        <a href="#dodaj-wpis" class="btn">NAPISZ ARTYKUŁ</a>
+        <a href="ronaldo.html" class="btn btn-outline">POZNAJ RONALDO</a>
+    </div>
+</section>
+
+<main class="container">
+    <section id="dodaj-wpis" class="panel">
+        <h2>✍️ Dodaj nowy wpis na bloga</h2>
+        <input type="text" id="title" placeholder="Wpisz tytuł artykułu...">
+        <select id="category">
+            <option value="Piłka nożna">Piłka nożna</option>
+            <option value="Cristiano Ronaldo">Cristiano Ronaldo</option>
+            <option value="Ciekawostki">Ciekawostki</option>
+            <option value="Moja opinia">Moja opinia</option>
+        </select>
+        <textarea id="content" placeholder="Napisz treść swojego wpisu..."></textarea>
+        <button class="btn" onclick="addPost()">OPUBLIKUJ WPIS</button>
+    </section>
+
+    <h2>📰 Najnowsze wpisy</h2>
+    <div id="posts" class="posts-grid"></div>
+</main>
+
+<footer>
+    <p>CR7 WORLD © 2026 | Strona fanowska poświęcona Cristiano Ronaldo</p>
+</footer>
+
+<script>
+    // Pobieranie zapisanych wpisów lub ustawienie domyślnego na start
+    let posts = JSON.parse(localStorage.getItem('cr7_blog_posts')) || [
+        {
+            id: 1,
+            title: "Początki wielkiej kariery w Lizbonie",
+            category: "Cristiano Ronaldo",
+            date: "26.11.2026",
+            content: "Zanim świat poznał CR7 w barwach Manchesteru United, młody Cristiano zachwycał kibiców w Sportingu CP swoim dryblingiem i niesamowitą szybkością."
+        }
+    ];
+
+    function saveAndRender() {
+        localStorage.setItem('cr7_blog_posts', JSON.stringify(posts));
+        renderPosts();
+    }
+
+    function addPost() {
+        const titleInput = document.getElementById('title');
+        const contentInput = document.getElementById('content');
+        const categorySelect = document.getElementById('category');
+
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+        const category = categorySelect.value;
+
+        if (!title || !content) {
+            alert('Uzupełnij tytuł oraz treść wpisu!');
+            return;
+        }
+
+        const newPost = {
+            id: Date.now(),
+            title: title,
+            category: category,
+            date: new Date().toLocaleDateString('pl-PL'),
+            content: content
+        };
+
+        posts.unshift(newPost);
+        saveAndRender();
+
+        titleInput.value = '';
+        contentInput.value = '';
+    }
+
+    function deletePost(id) {
+        if (confirm('Czy na pewno chcesz usunąć ten wpis?')) {
+            posts = posts.filter(post => post.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function renderPosts() {
+        const container = document.getElementById('posts');
+        container.innerHTML = '';
+
+        if (posts.length === 0) {
+            container.innerHTML = '<p class="empty-msg">Brak wpisów na blogu. Dodaj pierwszy artykuł powyżej!</p>';
+            return;
+        }
+
+        posts.forEach(post => {
+            const card = document.createElement('article');
+            card.className = 'post-card';
+
+            const h3 = document.createElement('h3');
+            h3.textContent = post.title;
+
+            const meta = document.createElement('small');
+            meta.textContent = `${post.category} • ${post.date}`;
+
+            const body = document.createElement('p');
+            body.textContent = post.content;
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'delete-btn';
+            delBtn.textContent = 'Usuń wpis';
+            delBtn.onclick = () => deletePost(post.id);
+
+            card.append(h3, meta, body, delBtn);
+            container.appendChild(card);
+        });
+    }
+
+    renderPosts();
+</script>
+
+</body>
+</html>
